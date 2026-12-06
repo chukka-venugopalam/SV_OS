@@ -1,6 +1,6 @@
 """Gemini embedding provider — uses Google Gemini Embedding API.
 
-Supports embedding-001 and text-embedding-004 models.
+Model is configurable via GEMINI_EMBEDDING_MODEL (see embedding_service).
 """
 
 from __future__ import annotations
@@ -14,7 +14,7 @@ from app.services.ai.providers.base import EmbeddingProvider, EmbeddingResult
 
 logger = get_logger(__name__)
 
-DEFAULT_MODEL = 'text-embedding-004'
+DEFAULT_MODEL = 'gemini-embedding-2'  # text-embedding-004 was shut down on the Gemini API
 DEFAULT_DIMENSIONS = 768
 GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta'
 
@@ -48,13 +48,15 @@ class GeminiEmbeddingProvider(EmbeddingProvider):
 
     async def embed(self, text: str) -> EmbeddingResult:
         """Generate an embedding using the Gemini API."""
-        url = f'{GEMINI_API_BASE}/models/{self._model}:embedContent?key={self._api_key}'
+        url = f'{GEMINI_API_BASE}/models/{self._model}:embedContent'
         response = await self._client.post(
             url,
+            headers={'x-goog-api-key': self._api_key},
             json={
                 'content': {
                     'parts': [{'text': text}],
                 },
+                'outputDimensionality': self._dimensions,
             },
         )
         response.raise_for_status()

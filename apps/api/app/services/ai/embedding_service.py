@@ -33,13 +33,14 @@ class ProviderType(StrEnum):
 
     OPENAI = 'openai'
     OLLAMA = 'ollama'
+    GEMINI = 'gemini'
 
 
 class EmbeddingService:
     """Provider-agnostic embedding service with caching.
 
     Configuration is read from environment variables:
-        ``AI_EMBEDDING_PROVIDER``: 'openai' (default) or 'ollama'
+        ``AI_EMBEDDING_PROVIDER``: 'openai' (default), 'gemini' or 'ollama'
         ``OPENAI_API_KEY``: Required for OpenAI provider
         ``OLLAMA_URL``: Optional, defaults to http://localhost:11434
 
@@ -236,6 +237,14 @@ class EmbeddingService:
         import os
 
         provider_type = os.getenv('AI_EMBEDDING_PROVIDER', 'openai').lower()
+
+        if provider_type == 'gemini':
+            from app.services.ai.providers.gemini import GeminiEmbeddingProvider
+
+            return GeminiEmbeddingProvider(
+                model=os.getenv('GEMINI_EMBEDDING_MODEL', 'gemini-embedding-2'),
+                dimensions=int(os.getenv('GEMINI_EMBEDDING_DIMENSIONS', '768')),
+            )
 
         if provider_type == 'ollama':
             ollama_url = os.getenv('OLLAMA_URL', 'http://localhost:11434')

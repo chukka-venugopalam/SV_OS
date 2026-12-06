@@ -24,6 +24,7 @@ from app.services.ai.context_engine import ContextEngine
 from app.services.ai.providers.llm_anthropic import AnthropicChatProvider
 from app.services.ai.providers.llm_base import LLMMessage, LLMProvider
 from app.services.ai.providers.llm_deepseek import DeepSeekChatProvider
+from app.services.ai.providers.llm_gemini import GeminiChatProvider
 from app.services.ai.providers.llm_openai import OpenAIChatProvider
 from app.services.ai.rag_engine import RAGEngine
 
@@ -52,6 +53,8 @@ class ChatService:
 
     def _create_provider(self) -> LLMProvider:
         provider = os.getenv('AI_CHAT_PROVIDER', 'openai').lower()
+        if provider == 'gemini':
+            return GeminiChatProvider()
         if provider == 'anthropic':
             return AnthropicChatProvider()
         if provider == 'deepseek':
