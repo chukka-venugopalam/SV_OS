@@ -6,7 +6,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel
 
-from app.api.deps import get_optional_user_id
+from app.api.deps import get_current_user_id, get_optional_user_id
 
 router = APIRouter(prefix='/learning-paths', tags=['learning-paths-platform'])
 
@@ -24,7 +24,7 @@ def _get_engine(request: Request):
     return None
 
 
-@router.post('/generate')
+@router.post('/generate', dependencies=[Depends(get_current_user_id)])
 async def generate_path(
     request: Request,
     body: GeneratePathRequest,
@@ -61,7 +61,7 @@ async def get_path(
     return {'success': True, 'data': result, 'errors': None}
 
 
-@router.post('/{path_id}/resume')
+@router.post('/{path_id}/resume', dependencies=[Depends(get_current_user_id)])
 async def resume_path(
     path_id: UUID,
     request: Request,
@@ -77,7 +77,7 @@ async def resume_path(
     return {'success': True, 'data': result, 'errors': None}
 
 
-@router.post('/{path_id}/pause')
+@router.post('/{path_id}/pause', dependencies=[Depends(get_current_user_id)])
 async def pause_path(
     path_id: UUID,
     request: Request,
@@ -93,7 +93,7 @@ async def pause_path(
     return {'success': True, 'data': result, 'errors': None}
 
 
-@router.post('/{path_id}/rebuild')
+@router.post('/{path_id}/rebuild', dependencies=[Depends(get_current_user_id)])
 async def rebuild_path(
     path_id: UUID,
     request: Request,
@@ -126,7 +126,7 @@ async def validate_path(
     return {'success': True, 'data': result, 'errors': None}
 
 
-@router.post('/{path_id}/export')
+@router.post('/{path_id}/export', dependencies=[Depends(get_current_user_id)])
 async def export_path(
     path_id: UUID,
     request: Request,
@@ -142,7 +142,7 @@ async def export_path(
     return {'success': True, 'data': result, 'errors': None}
 
 
-@router.post('/roadmap/career')
+@router.post('/roadmap/career', dependencies=[Depends(get_current_user_id)])
 async def career_roadmap(
     request: Request,
     body: dict,
@@ -159,7 +159,7 @@ async def career_roadmap(
     return {'success': True, 'data': result, 'errors': None}
 
 
-@router.post('/roadmap/daily')
+@router.post('/roadmap/daily', dependencies=[Depends(get_current_user_id)])
 async def daily_roadmap(
     request: Request,
     body: dict,
@@ -176,7 +176,7 @@ async def daily_roadmap(
     return {'success': True, 'data': result, 'errors': None}
 
 
-@router.post('/roadmap/weekly')
+@router.post('/roadmap/weekly', dependencies=[Depends(get_current_user_id)])
 async def weekly_roadmap(
     request: Request,
     body: dict,

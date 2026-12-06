@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
+from fastapi import FastAPI
 from structlog.stdlib import get_logger
 
 from app.api.v1.router import health_checker as router_health_checker
@@ -13,11 +15,6 @@ from app.core.database import wait_for_database
 from app.infrastructure.container import get_platform_container
 from app.infrastructure.runtime import initialize_platform_runtime
 from app.startup.diagnostics import Diagnostics
-
-if TYPE_CHECKING:
-    from collections.abc import AsyncGenerator
-
-    from fastapi import FastAPI
 
 logger = get_logger(__name__)
 

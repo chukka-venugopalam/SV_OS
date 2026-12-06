@@ -8,17 +8,15 @@ Provides:
 - ``GET /api/v1/import/report`` — get the latest import report
 """
 
-from typing import TYPE_CHECKING, Annotated
+from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query
 from structlog.stdlib import get_logger
 
 from app.api.deps import get_current_user_id, get_uow
+from app.repositories import UnitOfWork
 from app.schemas.response import success_response
-
-if TYPE_CHECKING:
-    from app.repositories import UnitOfWork
 
 logger = get_logger(__name__)
 

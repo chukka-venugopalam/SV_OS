@@ -1,18 +1,15 @@
 """Activity Feed API endpoint — chronological user activity."""
 
-from typing import TYPE_CHECKING, Annotated
+from typing import Annotated
+from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query
 from structlog.stdlib import get_logger
 
 from app.api.deps import get_current_user_id, get_uow
+from app.repositories import UnitOfWork
 from app.schemas.response import build_success_response
 from app.services.activity_feed import ActivityFeedService
-
-if TYPE_CHECKING:
-    from uuid import UUID
-
-    from app.repositories import UnitOfWork
 
 logger = get_logger(__name__)
 

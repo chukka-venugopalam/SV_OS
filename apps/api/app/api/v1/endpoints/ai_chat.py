@@ -18,7 +18,8 @@ Endpoints:
 - PUT /ai/preferences — Update AI preferences
 """
 
-from typing import TYPE_CHECKING, Annotated
+from typing import Annotated
+from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, status
 from fastapi.responses import StreamingResponse
@@ -26,6 +27,16 @@ from sqlalchemy import text
 from structlog.stdlib import get_logger
 
 from app.api.deps import get_current_user_id, get_uow
+from app.repositories import UnitOfWork
+from app.schemas.chat import (
+    CareerMentorRequest,
+    ChatRequest,
+    PlannerRequest,
+    ProjectMentorRequest,
+    QuizRequest,
+    TutorRequest,
+    UpdateConversationRequest,
+)
 from app.schemas.response import build_success_response
 from app.services.ai.chat_service import ChatService
 from app.services.ai.domain_engines import (
@@ -35,20 +46,6 @@ from app.services.ai.domain_engines import (
     QuizEngine,
     TutorEngine,
 )
-
-if TYPE_CHECKING:
-    from uuid import UUID
-
-    from app.repositories import UnitOfWork
-    from app.schemas.chat import (
-        CareerMentorRequest,
-        ChatRequest,
-        PlannerRequest,
-        ProjectMentorRequest,
-        QuizRequest,
-        TutorRequest,
-        UpdateConversationRequest,
-    )
 
 logger = get_logger(__name__)
 

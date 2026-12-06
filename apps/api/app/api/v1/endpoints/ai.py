@@ -9,7 +9,8 @@ Endpoints:
 - ``POST /ai/embed`` — Generate embedding for a node (admin only)
 """
 
-from typing import TYPE_CHECKING, Annotated, Any
+from typing import Annotated, Any
+from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from structlog.stdlib import get_logger
@@ -19,17 +20,13 @@ from app.api.deps import (
     get_uow,
     require_admin,
 )
+from app.repositories import UnitOfWork
 from app.schemas.response import build_success_response
 from app.services.ai.embedding_service import EmbeddingService
 from app.services.ai.hybrid_search import HybridSearchService
 from app.services.ai.recommendation_v2 import RecommendationV2
 from app.services.ai.semantic_search import SemanticSearchService
 from app.services.ai.similarity import SimilarityService
-
-if TYPE_CHECKING:
-    from uuid import UUID
-
-    from app.repositories import UnitOfWork
 
 logger = get_logger(__name__)
 

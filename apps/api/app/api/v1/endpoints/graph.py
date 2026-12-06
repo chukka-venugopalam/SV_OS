@@ -1,7 +1,7 @@
 """Graph API endpoints."""
 
 from collections import defaultdict, deque
-from typing import TYPE_CHECKING, Annotated
+from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -11,11 +11,9 @@ from structlog.stdlib import get_logger
 from app.api.deps import get_uow
 from app.models.knowledge_edge import KnowledgeEdge
 from app.models.knowledge_node import KnowledgeNode
+from app.repositories import UnitOfWork
 from app.schemas.response import success_response
 from app.services.legacy_graph import GraphService
-
-if TYPE_CHECKING:
-    from app.repositories import UnitOfWork
 
 logger = get_logger(__name__)
 

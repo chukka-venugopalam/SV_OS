@@ -4,22 +4,21 @@ All endpoints delegate to engines through thin dependency injection.
 No CRUD endpoints — capability-based queries only.
 """
 
-from typing import TYPE_CHECKING, Annotated
+from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Query, Request
 from structlog.stdlib import get_logger
 
-if TYPE_CHECKING:
-    from app.engines.graph_engine import GraphEngine
-    from app.engines.query_engine import QueryEngine
-    from app.engines.traversal_engine import TraversalEngine
-    from app.engines.validation_engine import ValidationEngine
-    from app.infrastructure.cache.graph_cache import GraphCache
+from app.engines.graph_engine import GraphEngine
+from app.engines.query_engine import QueryEngine
+from app.engines.traversal_engine import TraversalEngine
+from app.engines.validation_engine import ValidationEngine
+from app.infrastructure.cache.graph_cache import GraphCache
 
 logger = get_logger(__name__)
 
-router = APIRouter(prefix='/api/v1/graph-platform', tags=['graph-platform'])
+router = APIRouter(prefix='/graph-platform', tags=['graph-platform'])
 
 
 # ── Dependency Helpers ─────────────────────────────────────────────

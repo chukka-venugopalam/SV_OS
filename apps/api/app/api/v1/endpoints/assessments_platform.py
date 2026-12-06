@@ -1,14 +1,12 @@
 """Assessment Platform API — capability-based assessment endpoints."""
 
-from typing import TYPE_CHECKING, Annotated
+from typing import Annotated
+from uuid import UUID
 
 from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel
 
-from app.api.deps import get_optional_user_id
-
-if TYPE_CHECKING:
-    from uuid import UUID
+from app.api.deps import get_current_user_id, get_optional_user_id
 
 router = APIRouter(prefix='/assessments-platform', tags=['assessments-platform'])
 
@@ -33,7 +31,7 @@ def _get_engine(request: Request):
     return None
 
 
-@router.post('/create')
+@router.post('/create', dependencies=[Depends(get_current_user_id)])
 async def create_assessment(
     request: Request,
     body: CreateAssessmentRequest,
@@ -83,7 +81,7 @@ async def get_assessments_for_node(
     return {'success': True, 'data': {'items': items, 'count': len(items)}, 'errors': None}
 
 
-@router.post('/submit')
+@router.post('/submit', dependencies=[Depends(get_current_user_id)])
 async def submit_assessment(
     request: Request,
     body: SubmitAssessmentRequest,
@@ -96,7 +94,7 @@ async def submit_assessment(
     return {'success': True, 'data': result, 'errors': None}
 
 
-@router.post('/grade/{submission_id}')
+@router.post('/grade/{submission_id}', dependencies=[Depends(get_current_user_id)])
 async def grade_assessment(
     submission_id: UUID,
     request: Request,
@@ -141,7 +139,7 @@ async def assessment_statistics(
     return {'success': True, 'data': result, 'errors': None}
 
 
-@router.post('/update-knowledge/{submission_id}')
+@router.post('/update-knowledge/{submission_id}', dependencies=[Depends(get_current_user_id)])
 async def update_knowledge(
     submission_id: UUID,
     request: Request,

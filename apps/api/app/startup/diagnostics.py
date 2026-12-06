@@ -2,14 +2,10 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
-
 from structlog.stdlib import get_logger
 
 from app.core.config import settings
-
-if TYPE_CHECKING:
-    from app.telemetry.health import HealthChecker
+from app.telemetry.health import HealthChecker
 
 logger = get_logger(__name__)
 

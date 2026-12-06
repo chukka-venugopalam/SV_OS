@@ -3,7 +3,9 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Query, Request
+from fastapi import APIRouter, Depends, Query, Request
+
+from app.api.deps import get_current_user_id
 
 router = APIRouter(prefix='/careers-platform', tags=['careers-platform'])
 
@@ -64,11 +66,13 @@ async def compare_careers(
 async def skill_gap(
     request: Request,
     body: dict,
+    user_id: Annotated[UUID, Depends(get_current_user_id)],
 ) -> dict:
     engine = _get_engine(request)
-    if engine is None or 'user_id' not in body or 'career_id' not in body:
-        return {'success': True, 'data': {'error': 'Missing user_id or career_id'}, 'errors': None}
-    result = await engine.get_skill_gap(UUID(body['user_id']), UUID(body['career_id']))
+    if engine is None or 'career_id' not in body:
+        return {'success': True, 'data': {'error': 'Missing career_id'}, 'errors': None}
+    # user identity comes from the verified token, never from the request body
+    result = await engine.get_skill_gap(user_id, UUID(body['career_id']))
     return {'success': True, 'data': result, 'errors': None}
 
 

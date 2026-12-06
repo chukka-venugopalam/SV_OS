@@ -1,19 +1,16 @@
 """Skill API endpoints."""
 
-from typing import TYPE_CHECKING, Annotated
+from typing import Annotated
+from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from structlog.stdlib import get_logger
 
 from app.api.deps import get_uow
+from app.repositories import UnitOfWork
 from app.repositories.errors import EntityNotFoundError
 from app.schemas.response import success_response
 from app.services.skill import SkillService
-
-if TYPE_CHECKING:
-    from uuid import UUID
-
-    from app.repositories import UnitOfWork
 
 logger = get_logger(__name__)
 

@@ -12,12 +12,14 @@ graph.  It provides:
 - Unit of Work factory
 """
 
+from collections.abc import AsyncGenerator
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Annotated, Any
+from typing import Annotated, Any
 from uuid import UUID
 
 from fastapi import Depends, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings
 from app.core.config import settings as app_settings
@@ -58,11 +60,6 @@ from app.services.learning_path_generator import LearningPathGenerator
 from app.services.progress_intelligence import ProgressIntelligence
 from app.services.recommendation_engine import RecommendationEngine
 from app.services.user import UserService
-
-if TYPE_CHECKING:
-    from collections.abc import AsyncGenerator
-
-    from sqlalchemy.ext.asyncio import AsyncSession
 
 security_scheme = HTTPBearer(auto_error=False)
 

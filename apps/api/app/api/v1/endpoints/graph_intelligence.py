@@ -9,22 +9,20 @@ Provides endpoints for:
 - Progress analysis
 """
 
-from typing import TYPE_CHECKING, Annotated
+from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query
 from structlog.stdlib import get_logger
 
 from app.api.deps import get_optional_user_id, get_uow
+from app.repositories import UnitOfWork
 from app.schemas.response import build_success_response
 from app.services.graph.analytics import GraphAnalyticsService
 from app.services.graph.traversal import GraphTraversalService
 from app.services.learning_path_generator import LearningPathGenerator
 from app.services.progress_intelligence import ProgressIntelligence
 from app.services.recommendation_engine import RecommendationEngine
-
-if TYPE_CHECKING:
-    from app.repositories import UnitOfWork
 
 logger = get_logger(__name__)
 

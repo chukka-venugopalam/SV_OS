@@ -1,13 +1,11 @@
 """Recommendation API — capability-based recommendation endpoints."""
 
-from typing import TYPE_CHECKING, Annotated
+from typing import Annotated
+from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, Request
 
 from app.api.deps import get_optional_user_id
-
-if TYPE_CHECKING:
-    from uuid import UUID
 
 router = APIRouter(prefix='/recommendations', tags=['recommendations-platform'])
 
