@@ -71,7 +71,7 @@ class ActivityFeedService:
             WITH activity_union AS (
                 -- Progress started
                 SELECT
-                    up.id AS id,
+                    up.id::text AS id,
                     'progress_started' AS activity_type,
                     kn.title AS title,
                     'Started learning' AS description,
@@ -92,7 +92,7 @@ class ActivityFeedService:
 
                 -- Progress updated (status changed, not initial start)
                 SELECT
-                    up.id || '_updated' AS id,
+                    up.id::text || '_updated' AS id,
                     'progress_updated' AS activity_type,
                     kn.title AS title,
                     'Progress updated to ' || up.status AS description,
@@ -112,7 +112,7 @@ class ActivityFeedService:
 
                 -- Node completed
                 SELECT
-                    up.id || '_completed' AS id,
+                    up.id::text || '_completed' AS id,
                     'node_completed' AS activity_type,
                     kn.title AS title,
                     'Completed learning' AS description,
@@ -133,7 +133,7 @@ class ActivityFeedService:
 
                 -- Node mastered
                 SELECT
-                    up.id || '_mastered' AS id,
+                    up.id::text || '_mastered' AS id,
                     'node_mastered' AS activity_type,
                     kn.title AS title,
                     'Mastered this topic' AS description,
@@ -154,7 +154,7 @@ class ActivityFeedService:
 
                 -- Bookmarks added
                 SELECT
-                    bm.id || '_bookmarked' AS id,
+                    bm.id::text || '_bookmarked' AS id,
                     'bookmark_added' AS activity_type,
                     kn.title AS title,
                     'Bookmarked this topic' AS description,
@@ -171,7 +171,7 @@ class ActivityFeedService:
 
                 -- Favorites added
                 SELECT
-                    fv.id || '_favorited' AS id,
+                    fv.id::text || '_favorited' AS id,
                     'favorite_added' AS activity_type,
                     kn.title AS title,
                     'Added to favorites' AS description,

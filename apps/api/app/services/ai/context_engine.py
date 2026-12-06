@@ -16,6 +16,8 @@ All context is formatted for injection into LLM prompts.
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from typing import TYPE_CHECKING
 
 from structlog.stdlib import get_logger
@@ -48,6 +50,14 @@ class ContextEngine:
         self._semantic = SemanticSearchService(uow)
         self._recommender = RecommendationEngine(uow)
         self._activity = ActivityFeedService(uow)
+
+    @asynccontextmanager
+    async def _savepoint(self) -> AsyncIterator[None]:
+        """Run one context step in a SAVEPOINT so a failed query cannot poison the
+        request-wide transaction (otherwise every later query raises
+        ``InFailedSQLTransactionError``)."""
+        async with self._uow.session.begin_nested():
+            yield
 
     async def build_context(
         self,
@@ -103,89 +113,94 @@ class ContextEngine:
         # 2. User progress
         if user_id and include_progress:
             try:
-                forecast = await self._progress.completion_forecast(user_id)
-                weak = await self._progress.weak_topics(user_id)
-                next_node = await self._progress.next_best_node(user_id)
-                context['user_progress'] = {
-                    'completion_percentage': forecast.get('completion_percentage', 0),
-                    'completed_nodes': forecast.get('completed_nodes', 0),
-                    'remaining_nodes': forecast.get('remaining_nodes', 0),
-                    'weak_topics': [w.get('node', {}).get('title', '') for w in weak[:3]],
-                    'next_recommended_node': next_node.get('node', {}).get('title')
-                    if next_node
-                    else None,
-                }
+                async with self._savepoint():
+                    forecast = await self._progress.completion_forecast(user_id)
+                    weak = await self._progress.weak_topics(user_id)
+                    next_node = await self._progress.next_best_node(user_id)
+                    context['user_progress'] = {
+                        'completion_percentage': forecast.get('completion_percentage', 0),
+                        'completed_nodes': forecast.get('completed_nodes', 0),
+                        'remaining_nodes': forecast.get('remaining_nodes', 0),
+                        'weak_topics': [w.get('node', {}).get('title', '') for w in weak[:3]],
+                        'next_recommended_node': next_node.get('node', {}).get('title')
+                        if next_node
+                        else None,
+                    }
             except Exception as exc:
                 logger.warning('context_progress_error', error=str(exc))
 
         # 3. Activity
         if user_id:
             try:
-                feed = await self._activity.get_feed(user_id, page=1, per_page=5)
-                context['activity'] = [
-                    {
-                        'type': a['activity_type'],
-                        'title': a['title'],
-                        'description': a['description'],
-                    }
-                    for a in feed.get('items', [])[:5]
-                ]
+                async with self._savepoint():
+                    feed = await self._activity.get_feed(user_id, page=1, per_page=5)
+                    context['activity'] = [
+                        {
+                            'type': a['activity_type'],
+                            'title': a['title'],
+                            'description': a['description'],
+                        }
+                        for a in feed.get('items', [])[:5]
+                    ]
             except Exception as exc:
                 logger.warning('context_activity_error', error=str(exc))
 
         # 4. Recommendations
         if user_id and include_recommendations:
             try:
-                recs = await self._recommender.get_recommendations(
-                    user_id=user_id,
-                    limit=5,
-                    exclude_completed=True,
-                )
-                context['recommendations'] = [
-                    {
-                        'title': r.get('node', {}).get('title', ''),
-                        'score': r.get('score', 0),
-                        'reasons': r.get('reasons', []),
-                    }
-                    for r in recs[:5]
-                ]
+                async with self._savepoint():
+                    recs = await self._recommender.get_recommendations(
+                        user_id=user_id,
+                        limit=5,
+                        exclude_completed=True,
+                    )
+                    context['recommendations'] = [
+                        {
+                            'title': r.get('node', {}).get('title', ''),
+                            'score': r.get('score', 0),
+                            'reasons': r.get('reasons', []),
+                        }
+                        for r in recs[:5]
+                    ]
             except Exception as exc:
                 logger.warning('context_recs_error', error=str(exc))
 
         # 5. AI Memory
         if user_id:
             try:
-                from sqlalchemy import select
+                async with self._savepoint():
+                    from sqlalchemy import select
 
-                from app.models.ai_memory import AIMemory
+                    from app.models.ai_memory import AIMemory
 
-                stmt = (
-                    select(AIMemory.memory_type, AIMemory.key, AIMemory.value)  # type: ignore[assignment]
-                    .where(AIMemory.user_id == user_id, AIMemory.is_deleted.isnot(True))
-                    .order_by(AIMemory.confidence.desc())
-                    .limit(10)
-                )
-                rows = (await self._uow.session.execute(stmt)).all()
-                context['ai_memory'] = [
-                    {'type': r.memory_type, 'key': r.key, 'value': r.value} for r in rows
-                ]
+                    stmt = (
+                        select(AIMemory.memory_type, AIMemory.key, AIMemory.value)  # type: ignore[assignment]
+                        .where(AIMemory.user_id == user_id, AIMemory.is_deleted.isnot(True))
+                        .order_by(AIMemory.confidence.desc())
+                        .limit(10)
+                    )
+                    rows = (await self._uow.session.execute(stmt)).all()
+                    context['ai_memory'] = [
+                        {'type': r.memory_type, 'key': r.key, 'value': r.value} for r in rows
+                    ]
             except Exception:
                 pass
 
         # 6. Career goals
         if user_id:
             try:
-                from sqlalchemy import select
+                async with self._savepoint():
+                    from sqlalchemy import select
 
-                from app.models.ai_memory import AIMemory
+                    from app.models.ai_memory import AIMemory
 
-                stmt = select(AIMemory.value).where(  # type: ignore[assignment]
-                    AIMemory.user_id == user_id,
-                    AIMemory.memory_type == 'career_goal',
-                    AIMemory.is_deleted.isnot(True),
-                )
-                rows = (await self._uow.session.execute(stmt)).all()
-                context['career'] = [r.value for r in rows] if rows else []
+                    stmt = select(AIMemory.value).where(  # type: ignore[assignment]
+                        AIMemory.user_id == user_id,
+                        AIMemory.memory_type == 'career_goal',
+                        AIMemory.is_deleted.isnot(True),
+                    )
+                    rows = (await self._uow.session.execute(stmt)).all()
+                    context['career'] = [r.value for r in rows] if rows else []
             except Exception:
                 pass
 
