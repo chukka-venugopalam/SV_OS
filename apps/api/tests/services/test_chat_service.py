@@ -16,6 +16,7 @@ def mock_uow():
     uow = MagicMock()
     uow.session = MagicMock()
     uow.session.execute = AsyncMock()
+    uow.session.refresh = AsyncMock()
     uow.flush = AsyncMock()
     # Mock execute result for preferences query
     pref_result = MagicMock()
@@ -59,6 +60,7 @@ class TestChatService:
         """Patch ALL external dependencies before each test."""
         patches = [
             patch.object(ChatService, '_create_provider', return_value=mock_provider),
+            patch.object(ChatService, '_load_history', AsyncMock(return_value=[])),
             patch.object(
                 ChatService,
                 '_get_preferences',

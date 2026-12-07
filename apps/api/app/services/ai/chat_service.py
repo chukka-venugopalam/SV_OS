@@ -16,7 +16,7 @@ import os
 from typing import TYPE_CHECKING
 from uuid import UUID, uuid4
 
-from sqlalchemy import text
+from sqlalchemy import select, text
 from structlog.stdlib import get_logger
 
 from app.models.chat_session import ChatMessage, ChatSession
@@ -89,6 +89,7 @@ class ChatService:
             await self._remove_last_assistant(session.id)
 
         # Save user message
+        history = await self._load_history(session.id)
         user_msg = await self._save_message(session.id, 'user', message)
         user_msg.id if hasattr(user_msg, 'id') else uuid4()
 
@@ -98,7 +99,7 @@ class ChatService:
 
         # Build messages
         llm_messages = self._build_messages(
-            session=session,
+            history=history,
             user_message=message,
             context=context,
             rag_results=rag_results,
@@ -126,7 +127,8 @@ class ChatService:
 
         # Auto-generate title
         title = None
-        if prefs.get('auto_generate_titles', True) and session.message_count <= 1:
+        await self._uow.session.refresh(session)
+        if prefs.get('auto_generate_titles', True) and session.message_count <= 2:
             title = await self._generate_title(message)
             if title:
                 await self._uow.session.execute(
@@ -172,6 +174,7 @@ class ChatService:
         include_citations = prefs.get('include_citations', True)
 
         # Save user message
+        history = await self._load_history(session.id)
         await self._save_message(session.id, 'user', message)
 
         # Build context and RAG
@@ -180,7 +183,7 @@ class ChatService:
 
         # Build messages
         llm_messages = self._build_messages(
-            session=session,
+            history=history,
             user_message=message,
             context=context,
             rag_results=rag_results,
@@ -189,13 +192,21 @@ class ChatService:
 
         # Stream the response
         full_content = ''
-        async for token in self._provider.chat_stream(
-            messages=llm_messages,
-            temperature=temp,
-            max_tokens=max_tokens,
-        ):
-            full_content += token
-            yield f'data: {{"type":"token","content":"{self._escape_json(token)}"}}\n\n'
+        try:
+            async for token in self._provider.chat_stream(
+                messages=llm_messages,
+                temperature=temp,
+                max_tokens=max_tokens,
+            ):
+                full_content += token
+                yield f'data: {{"type":"token","content":"{self._escape_json(token)}"}}\n\n'
+        except Exception as exc:
+            logger.error('chat_stream_provider_error', error=str(exc), exc_info=True)
+            import json as _json
+
+            error_event = {'type': 'error', 'error': self._friendly_provider_error(exc)}
+            yield f'data: {_json.dumps(error_event)}\n\n'
+            return
 
         # Save assistant message
         await self._save_message(
@@ -209,7 +220,8 @@ class ChatService:
         suggestions = await self._generate_suggestions(message, full_content)
 
         # Auto-generate title
-        if prefs.get('auto_generate_titles', True) and session.message_count <= 1:
+        await self._uow.session.refresh(session)
+        if prefs.get('auto_generate_titles', True) and session.message_count <= 2:
             title = await self._generate_title(message)
             if title:
                 await self._uow.session.execute(
@@ -231,9 +243,35 @@ class ChatService:
 
     # ── Message Building ───────────────────────────────────────────
 
+    @staticmethod
+    def _friendly_provider_error(exc: Exception) -> str:
+        """Map provider failures to a message that is safe and useful to show users."""
+        status = getattr(getattr(exc, 'response', None), 'status_code', None)
+        if status in (401, 403):
+            return 'The AI service rejected our credentials. Please contact support.'
+        if status == 404:
+            return 'The configured AI model was not found. Please contact support.'
+        if status == 429:
+            return 'The AI service is busy right now. Please try again in a minute.'
+        return 'The AI tutor is temporarily unavailable. Please try again.'
+
+    async def _load_history(self, session_id: UUID) -> list[ChatMessage]:
+        """Load recent messages with an explicit async query.
+
+        Never touch ``session.messages`` here: lazy-loading a relationship inside
+        an async request raises ``MissingGreenlet``.
+        """
+        result = await self._uow.session.execute(
+            select(ChatMessage)
+            .where(ChatMessage.session_id == session_id, ChatMessage.is_deleted.is_not(True))
+            .order_by(ChatMessage.created_at.desc())
+            .limit(MAX_HISTORY_MESSAGES * 2)
+        )
+        return list(reversed(result.scalars().all()))
+
     def _build_messages(
         self,
-        session,
+        history: list[ChatMessage],
         user_message: str,
         context: dict,
         rag_results: list,
@@ -247,7 +285,6 @@ class ChatService:
         messages.append(LLMMessage(role='system', content=system))
 
         # Conversation history (last N messages)
-        history = list(session.messages) if hasattr(session, 'messages') else []
         for msg in history[-MAX_HISTORY_MESSAGES * 2 :]:
             if msg.role in ('user', 'assistant'):
                 messages.append(LLMMessage(role=msg.role, content=msg.content))
