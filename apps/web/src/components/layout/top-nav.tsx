@@ -6,6 +6,7 @@ import Link from 'next/link';
 
 import { ThemeSwitcher } from './theme-switcher';
 
+import { Logo } from '@/components/brand/logo';
 import { useCommand } from '@/providers/command-provider';
 import { useUIStore } from '@/stores/ui-store';
 
@@ -14,7 +15,7 @@ export function TopNav() {
   const { setOpen } = useCommand();
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b border-neutral-200 bg-white/80 px-4 backdrop-blur-xl dark:border-neutral-700 dark:bg-neutral-950/80">
+    <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b border-neutral-200 bg-neutral-50/80 px-4 backdrop-blur-xl dark:border-neutral-800 dark:bg-neutral-950/80">
       {/* Mobile menu toggle */}
       <Button
         variant="ghost"
@@ -27,17 +28,12 @@ export function TopNav() {
       </Button>
 
       {/* Brand (mobile) */}
-      <Link
-        href="/"
-        className="text-sm font-semibold text-neutral-900 lg:hidden dark:text-neutral-100"
-      >
-        SV-OS
-      </Link>
+      <Logo href="/dashboard" size={26} className="lg:hidden" />
 
       {/* Search trigger */}
       <button
         onClick={() => setOpen(true)}
-        className="hidden max-w-md flex-1 items-center gap-2 rounded-lg border border-neutral-200 bg-neutral-50 px-3 py-1.5 text-sm text-neutral-400 transition-colors hover:border-neutral-300 hover:text-neutral-500 sm:flex dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-500 dark:hover:border-neutral-600"
+        className="focus-visible:ring-primary-500 hidden max-w-md flex-1 items-center gap-2 rounded-lg border border-neutral-200 bg-neutral-50 px-3 py-1.5 text-sm text-neutral-400 transition-colors hover:border-neutral-300 hover:text-neutral-500 focus-visible:outline-none focus-visible:ring-2 sm:flex dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-500 dark:hover:border-neutral-600"
         aria-label="Open command palette"
       >
         <Search className="h-4 w-4" />

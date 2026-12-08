@@ -42,6 +42,7 @@ export function useToggleBookmark() {
 
   return useMutation({
     mutationFn: (nodeId: string) => bookmarkService.toggleBookmark(nodeId),
+    meta: { successMessage: 'Bookmarks updated' },
     onSuccess: (data, nodeId) => {
       queryClient.invalidateQueries({ queryKey: bookmarkKeys.all });
       queryClient.invalidateQueries({ queryKey: bookmarkKeys.check(nodeId) });
@@ -76,6 +77,7 @@ export function useAddFavorite() {
 
   return useMutation({
     mutationFn: (nodeId: string) => bookmarkService.addFavorite(nodeId),
+    meta: { successMessage: 'Added to favorites' },
     onSuccess: (_, nodeId) => {
       queryClient.invalidateQueries({ queryKey: favoriteKeys.all });
       queryClient.invalidateQueries({ queryKey: favoriteKeys.check(nodeId) });
@@ -89,6 +91,7 @@ export function useRemoveFavorite() {
 
   return useMutation({
     mutationFn: (nodeId: string) => bookmarkService.removeFavorite(nodeId),
+    meta: { successMessage: 'Removed from favorites' },
     onSuccess: (_, nodeId) => {
       queryClient.invalidateQueries({ queryKey: favoriteKeys.all });
       queryClient.invalidateQueries({ queryKey: favoriteKeys.check(nodeId) });

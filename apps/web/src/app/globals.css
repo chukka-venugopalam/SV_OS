@@ -7,30 +7,45 @@
    ============================================================================ */
 @theme {
   /* --- Brand Colors --- */
-  --color-primary-50: #f0f4ff;
-  --color-primary-100: #dbe4ff;
-  --color-primary-200: #bac8ff;
-  --color-primary-300: #91a7ff;
-  --color-primary-400: #748ffc;
-  --color-primary-500: #5c7cfa;
-  --color-primary-600: #4c6ef5;
-  --color-primary-700: #4263eb;
-  --color-primary-800: #3b5bdb;
-  --color-primary-900: #364fc7;
-  --color-primary-950: #2b3da8;
+  /* 30% — Indigo: structure, brand surfaces, links, focus */
+  --color-primary-50: #eef0ff;
+  --color-primary-100: #dfe3ff;
+  --color-primary-200: #c3caff;
+  --color-primary-300: #9ba6ff;
+  --color-primary-400: #7580f5;
+  --color-primary-500: #5560e8;
+  --color-primary-600: #3f46d6;
+  --color-primary-700: #3236b8;
+  --color-primary-800: #292d94;
+  --color-primary-900: #232776;
+  --color-primary-950: #151848;
+
+  /* 10% — Ember: the single accent. CTAs, active markers, the route. */
+  --color-accent-50: #fff3ec;
+  --color-accent-100: #ffe2d1;
+  --color-accent-200: #ffc3a3;
+  --color-accent-300: #ff9d6b;
+  --color-accent-400: #ff7c3f;
+  --color-accent-500: #ff6224;
+  --color-accent-600: #ef4a0c;
+  --color-accent-700: #c63a09;
+  --color-accent-800: #9d300f;
+  --color-accent-900: #7f2a10;
+  --color-accent-950: #451305;
 
   /* --- Neutral / Gray Scale --- */
-  --color-neutral-50: #fafafa;
-  --color-neutral-100: #f4f4f5;
-  --color-neutral-200: #e4e4e7;
-  --color-neutral-300: #d4d4d8;
-  --color-neutral-400: #a1a1aa;
-  --color-neutral-500: #71717a;
-  --color-neutral-600: #52525b;
-  --color-neutral-700: #3f3f46;
-  --color-neutral-800: #27272a;
-  --color-neutral-900: #18181b;
-  --color-neutral-950: #09090b;
+  /* 60% — Paper (light) / Ink (dark): backgrounds and text, cool-tinted */
+  --color-neutral-50: #f6f7fb;
+  --color-neutral-100: #eceef6;
+  --color-neutral-200: #dde1ee;
+  --color-neutral-300: #c3c9dc;
+  --color-neutral-400: #8f97b3;
+  --color-neutral-500: #6b7391;
+  --color-neutral-600: #4f5673;
+  --color-neutral-700: #3a405a;
+  --color-neutral-800: #232842;
+  --color-neutral-900: #141830;
+  --color-neutral-950: #0a0d1f;
 
   /* --- Semantic Colors --- */
   --color-success-50: #f0fdf4;
@@ -87,6 +102,7 @@
 
   /* --- Typography --- */
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage, 'Inter'), 'Inter', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', monospace;
 
   /* --- Border Radius --- */
@@ -136,25 +152,25 @@
    CSS CUSTOM PROPERTIES (for shadcn/ui compatibility & runtime theming)
    ============================================================================ */
 :root {
-  --background: #ffffff;
-  --foreground: #09090b;
+  --background: #f6f7fb;
+  --foreground: #0a0d1f;
   --card: #ffffff;
-  --card-foreground: #09090b;
-  --muted: #f4f4f5;
-  --muted-foreground: #71717a;
-  --border: #e4e4e7;
-  --ring: #4c6ef5;
+  --card-foreground: #0a0d1f;
+  --muted: #eceef6;
+  --muted-foreground: #6b7391;
+  --border: #dde1ee;
+  --ring: #3f46d6;
 }
 
 .dark {
-  --background: #09090b;
-  --foreground: #fafafa;
-  --card: #18181b;
-  --card-foreground: #fafafa;
-  --muted: #27272a;
-  --muted-foreground: #a1a1aa;
-  --border: #3f3f46;
-  --ring: #748ffc;
+  --background: #0a0d1f;
+  --foreground: #f6f7fb;
+  --card: #141830;
+  --card-foreground: #f6f7fb;
+  --muted: #232842;
+  --muted-foreground: #8f97b3;
+  --border: #3a405a;
+  --ring: #7580f5;
 }
 
 /* ============================================================================
@@ -358,5 +374,50 @@
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 3;
+  }
+}
+
+
+/* ============================================================================
+   BRAND MOTION — the "route" in the hero draws once; nothing loops.
+   Hidden-until-animated state only applies when motion is allowed.
+   ============================================================================ */
+@keyframes route-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes node-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.route-edge {
+  stroke-dasharray: 1;
+}
+
+.route-node {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .route-edge {
+    stroke-dashoffset: 1;
+    animation: route-draw 0.7s ease-out forwards;
+    animation-delay: var(--d, 0s);
+  }
+
+  .route-node {
+    opacity: 0;
+    animation: node-pop 0.35s ease-out forwards;
+    animation-delay: var(--d, 0s);
   }
 }

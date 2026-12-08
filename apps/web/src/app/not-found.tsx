@@ -22,16 +22,18 @@ export default function NotFoundPage() {
         </svg>
       </div>
       <div className="space-y-2">
-        <h1 className="text-4xl font-bold text-neutral-900 dark:text-neutral-100">404</h1>
+        <h1 className="font-display text-5xl font-bold text-neutral-900 dark:text-neutral-100">
+          404
+        </h1>
         <h2 className="text-xl font-semibold text-neutral-700 dark:text-neutral-300">
           Page not found
         </h2>
         <p className="max-w-md text-neutral-500 dark:text-neutral-400">
-          The page you&apos;re looking for doesn&apos;t exist or has been moved.
+          This route is not on the map. Check the address, or head back and pick a new one.
         </p>
       </div>
       <Link href="/">
-        <Button variant="default">Go home</Button>
+        <Button variant="accent">Back to SV-OS</Button>
       </Link>
     </div>
   );

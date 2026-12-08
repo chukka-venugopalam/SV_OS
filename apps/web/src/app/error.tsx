@@ -32,7 +32,7 @@ export default function ErrorPage({ error, reset }: ErrorProps) {
         </svg>
       </div>
       <div className="space-y-2">
-        <h1 className="text-2xl font-bold text-neutral-900 dark:text-neutral-100">
+        <h1 className="font-display text-2xl font-bold text-neutral-900 dark:text-neutral-100">
           Something went wrong
         </h1>
         <p className="max-w-md text-neutral-500 dark:text-neutral-400">
@@ -40,7 +40,7 @@ export default function ErrorPage({ error, reset }: ErrorProps) {
         </p>
       </div>
       <div className="flex gap-3">
-        <Button variant="default" onClick={reset}>
+        <Button variant="accent" onClick={reset}>
           Try again
         </Button>
         <Button variant="outline" onClick={() => (window.location.href = '/')}>

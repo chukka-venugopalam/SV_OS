@@ -51,6 +51,7 @@ export function useLogin() {
   const queryClient = useQueryClient();
 
   return useMutation({
+    meta: { silent: true },
     mutationFn: ({ email, password }: { email: string; password: string }) =>
       authClient.login(email, password),
     onSuccess: () => {
@@ -65,6 +66,7 @@ export function useSignup() {
   const queryClient = useQueryClient();
 
   return useMutation({
+    meta: { silent: true },
     mutationFn: (params: {
       email: string;
       username: string;
@@ -95,6 +97,7 @@ export function useUpdateProfile() {
   const queryClient = useQueryClient();
 
   return useMutation({
+    meta: { silent: true },
     mutationFn: (params: Parameters<typeof authClient.updateProfile>[0]) =>
       authClient.updateProfile(params),
     onSuccess: () => {
@@ -107,6 +110,7 @@ export function useUpdateProfile() {
 
 export function useChangePassword() {
   return useMutation({
+    meta: { silent: true },
     mutationFn: ({
       currentPassword,
       newPassword,
@@ -121,6 +125,7 @@ export function useChangePassword() {
 
 export function useForgotPassword() {
   return useMutation({
+    meta: { silent: true },
     mutationFn: (email: string) => authClient.forgotPassword(email),
   });
 }
@@ -129,6 +134,7 @@ export function useForgotPassword() {
 
 export function useResetPassword() {
   return useMutation({
+    meta: { silent: true },
     mutationFn: ({ token, newPassword }: { token: string; newPassword: string }) =>
       authClient.resetPassword(token, newPassword),
   });
