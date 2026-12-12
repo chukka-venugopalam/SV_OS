@@ -23,7 +23,7 @@ export function AppShell({ children }: AppShellProps) {
       <div
         className={cn(
           'flex min-h-screen flex-col transition-all duration-300',
-          sidebarOpen ? 'lg:ml-[260px]' : 'lg:ml-[60px]',
+          sidebarOpen ? 'lg:ml-[260px]' : 'lg:ml-[68px]',
         )}
       >
         <TopNav />

@@ -76,3 +76,23 @@ export function useCompleteNode() {
     },
   });
 }
+
+/**
+ * Every progress entry for the current user, fetched page by page
+ * (the API caps page size at 100).
+ */
+export function useAllProgress() {
+  return useQuery({
+    queryKey: [...progressKeys.all, 'everything'],
+    queryFn: async () => {
+      const all: UserProgress[] = [];
+      for (let page = 1; page <= 20; page++) {
+        const res = await progressService.list({ page, per_page: 100 });
+        all.push(...res.items);
+        if (page >= res.total_pages || res.items.length === 0) break;
+      }
+      return all;
+    },
+    staleTime: 60 * 1000,
+  });
+}

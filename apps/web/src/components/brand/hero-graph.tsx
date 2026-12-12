@@ -73,10 +73,13 @@ export function HeroGraph({ className }: { className?: string }) {
         <g key={n.id}>
           <circle cx={n.x} cy={n.y} r="7" className="fill-neutral-200 dark:fill-neutral-800" />
           <text
+            paintOrder="stroke"
+            strokeWidth="5"
+            strokeLinejoin="round"
             x={n.x}
             y={n.y + 24}
             textAnchor="middle"
-            className="fill-neutral-500 text-[13px] dark:fill-neutral-400"
+            className="fill-neutral-500 stroke-neutral-100 text-[13px] dark:fill-neutral-400 dark:stroke-neutral-900"
           >
             {n.label}
           </text>
@@ -125,13 +128,16 @@ export function HeroGraph({ className }: { className?: string }) {
               />
             )}
             <text
+              paintOrder="stroke"
+              strokeWidth="5"
+              strokeLinejoin="round"
               x={isEnd ? n.x - 24 : n.x}
               y={isEnd ? n.y + 5 : n.y + 28}
               textAnchor={isEnd ? 'end' : 'middle'}
               className={
                 isEnd
-                  ? 'font-display fill-neutral-950 text-[16px] font-bold dark:fill-neutral-50'
-                  : 'fill-neutral-800 text-[14px] font-medium dark:fill-neutral-100'
+                  ? 'font-display fill-neutral-950 stroke-neutral-100 text-[16px] font-bold dark:fill-neutral-50 dark:stroke-neutral-900'
+                  : 'fill-neutral-800 stroke-neutral-100 text-[14px] font-medium dark:fill-neutral-100 dark:stroke-neutral-900'
               }
             >
               {n.label}

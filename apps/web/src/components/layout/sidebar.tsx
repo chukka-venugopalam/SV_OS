@@ -4,6 +4,7 @@ import { Button } from '@sv-os/ui';
 import { LogOut, PanelLeft, PanelLeftClose } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import { useEffect } from 'react';
 
 import { NAV_ICONS } from './nav-icons';
 
@@ -74,10 +75,15 @@ function NavLink({
 export function Sidebar() {
   const pathname = usePathname();
   const router = useRouter();
-  const { sidebarOpen, toggleSidebar } = useUIStore();
+  const { sidebarOpen, toggleSidebar, setSidebarOpen } = useUIStore();
   const isMobile = useIsMobile();
   const { user, logout } = useAuth();
   const { addToast } = useToast();
+
+  // On phones the sidebar is a drawer: start closed, and close again after navigating.
+  useEffect(() => {
+    if (isMobile) setSidebarOpen(false);
+  }, [isMobile, pathname, setSidebarOpen]);
 
   const visible = isMobile ? true : sidebarOpen;
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
